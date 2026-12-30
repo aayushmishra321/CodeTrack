@@ -1,0 +1,51 @@
+# Render Blueprint: the CodeTrack backend (Spring Boot) + PostgreSQL. Nothing is created until you apply it in the Render dashboard
+# (New > Blueprint > pick this repo). The frontend is deployed separately on Vercel; see docs/08-deploy-vercel-render.md.
+databases:
+  - name: codetrack-db
+    databaseName: codetrack
+    user: codetrack
+    region: singapore          # keep the same region as the web service (private network, lower latency)
+    plan: free                 # FREE POSTGRES EXPIRES after a limited period: move to a paid plan before relying on it
+
+services:
+  - type: web
+    name: codetrack-backend
+    runtime: docker
+    region: singapore
+    plan: free                 # free instances sleep when idle (first request is slow) and have 512 MB RAM; "starter" is the sensible minimum
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      # ---- database (Flyway creates the schema on first start)
+      - { key: DB_HOST, fromDatabase: { name: codetrack-db, property: host } }
+      - { key: DB_PORT, fromDatabase: { name: codetrack-db, property: port } }
+      - { key: DB_NAME, fromDatabase: { name: codetrack-db, property: database } }
+      - { key: DB_USER, fromDatabase: { name: codetrack-db, property: user } }
+      - { key: DB_PASSWORD, fromDatabase: { name: codetrack-db, property: password } }
+      # ---- security
+      - { key: JWT_SECRET, generateValue: true }       # Render generates a random value once; changing it logs everyone out
+      - { key: AUTH_COOKIE_SECURE, value: "true" }
+      - { key: FORWARD_HEADERS_STRATEGY, value: framework }   # honour X-Forwarded-* from Render's proxy (and Vercel's rewrite)
+      - { key: CACHE_TYPE, value: simple }
+      # ---- first admin (created at startup if absent). Choose these yourself in the Render dashboard.
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      # ---- dataset: cloned from GitHub into the container at start (it is never stored in this repo)
+      - { key: DATASET_DIR, value: /tmp/dataset }
+      - { key: DATASET_GIT_URL, value: "https://github.com/aayushmishra321/leetcode-company-wise-problems.git" }
+      - { key: DATASET_AUTO_PULL, value: "false" }
+      - { key: DATASET_IMPORT_ON_STARTUP, value: "true" }
+      # ---- Sign in with Google (Auth0). AUTH0_APP_BASE_URL = your Vercel URL, e.g. https://codetrack.vercel.app
+      - { key: AUTH0_DOMAIN, sync: false }
+      - { key: AUTH0_CLIENT_ID, sync: false }
+      - { key: AUTH0_CLIENT_SECRET, sync: false }
+      - { key: AUTH0_APP_BASE_URL, sync: false }
+      - { key: AUTH0_CONNECTION, value: google-oauth2 }
+      # ---- AI mentor (leave empty to keep it off)
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GEMINI_MODEL, value: gemini-flash-lite-latest }
+      # ---- code execution: Judge0 cannot run on Render (needs privileged containers). Host it elsewhere, then set these two + EXECUTION_ENABLED=true.
+      - { key: EXECUTION_ENABLED, value: "false" }
+      - { key: JUDGE0_URL, sync: false }
+      - { key: JUDGE0_AUTH_TOKEN, sync: false }

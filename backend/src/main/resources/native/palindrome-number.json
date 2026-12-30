@@ -1,0 +1,105 @@
+{
+ "slug": "palindrome-number",
+ "content": {
+  "statementMd": "## Palindrome Number\n\nPrint `true` if the decimal digits of the integer `x` read the same forwards and backwards, otherwise `false`. A negative number is never a palindrome.\n\n### Constraints\n* `-2^31 <= x <= 2^31 - 1`\n",
+  "inputFormatMd": "One integer `x`.\n\nOutput: `true` or `false`.",
+  "license": "Original text written for CodeTrack; the problem idea is a generic algorithm exercise",
+  "author": "CodeTrack",
+  "starterCode": {
+   "python": "import sys\n\n\ndef is_palindrome(x):\n    # Write your solution here.\n    return False\n\n\ndef main():\n    data = sys.stdin.read().split()\n    print(str(is_palindrome(int(data[0]))).lower())\n\n\nmain()\n",
+   "java": "import java.util.*;\n\npublic class Main {\n    static boolean isPalindrome(long x) {\n        // Write your solution here.\n        return false;\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(isPalindrome(sc.nextLong()));\n    }\n}\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPalindrome(long long x) {\n    // Write your solution here.\n    return false;\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << (isPalindrome(x) ? \"true\" : \"false\") << endl;\n    return 0;\n}\n",
+   "javascript": "const data = require(\"fs\").readFileSync(0, \"utf8\").split(/\\s+/).filter(Boolean);\n\nfunction isPalindrome(x) {\n  // Write your solution here.\n  return false;\n}\n\nconsole.log(String(isPalindrome(parseInt(data[0]))));\n"
+  },
+  "referenceLanguage": "python",
+  "referenceCode": "x = int(input())\ns = str(x)\nprint(str(x >= 0 and s == s[::-1]).lower())\n",
+  "timeLimitMs": 2000,
+  "memoryLimitKb": 262144,
+  "tests": [
+   {
+    "input": "121\n",
+    "expectedOutput": "true",
+    "hidden": false,
+    "explanation": "Reads the same in both directions."
+   },
+   {
+    "input": "-121\n",
+    "expectedOutput": "false",
+    "hidden": false,
+    "explanation": "The minus sign makes the reversed text `121-`."
+   },
+   {
+    "input": "10\n",
+    "expectedOutput": "false",
+    "hidden": false,
+    "explanation": "Reversed it is `01`."
+   },
+   {
+    "input": "0\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "7\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "11\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "12321\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "123321\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "1000021\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "2147447412\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "2147483647\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "-1\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "-2147483648\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "100\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   }
+  ]
+ }
+}

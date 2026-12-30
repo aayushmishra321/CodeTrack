@@ -1,0 +1,128 @@
+# Dev stack: PostgreSQL + backend (default), plus the Judge0 code sandbox (--profile judge0). The production stack (nginx, frontend, Redis) is docker-compose.prod.yml, see docs/05-deployment.md.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-codetrack}
+      POSTGRES_USER: ${POSTGRES_USER:-codetrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-codetrack}?reWriteBatchedInserts=true
+      DB_USER: ${POSTGRES_USER:-codetrack}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DATASET_DIR: /dataset
+      DATASET_GIT_URL: ${DATASET_GIT_URL:-}
+      DATASET_AUTO_PULL: ${DATASET_AUTO_PULL:-false}
+      DATASET_SYNC_CRON: ${DATASET_SYNC_CRON:--}
+      DATASET_IMPORT_ON_STARTUP: ${DATASET_IMPORT_ON_STARTUP:-false}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      EXECUTION_ENABLED: ${EXECUTION_ENABLED:-false}
+      # JUDGE0_URL in .env is for a backend running on the host (localhost); inside the stack the sandbox is reached by service name.
+      JUDGE0_URL: ${JUDGE0_URL_IN_STACK:-http://judge0-server:2358}
+      JUDGE0_AUTH_TOKEN: ${JUDGE0_AUTH_TOKEN:-}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
+      AUTH0_APP_BASE_URL: ${AUTH0_APP_BASE_URL:-http://localhost:3000}
+      AUTH0_CONNECTION: ${AUTH0_CONNECTION:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
+      MENTOR_DAILY_LIMIT: ${MENTOR_DAILY_LIMIT:-30}
+    volumes:
+      - ${DATASET_HOST_DIR:-../leetcode-company-wise-problems}:/dataset
+    ports: ["127.0.0.1:8080:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  # ---- Code sandbox. Judge0 needs `privileged` (it builds isolate sandboxes); it is reachable only from the backend and from localhost.
+  # Programs run with NO network, CPU/memory/output limits and a wall-clock cap. Never expose port 2358 publicly.
+  judge0-db:
+    image: postgres:16-alpine
+    profiles: [judge0]
+    environment: { POSTGRES_DB: judge0, POSTGRES_USER: judge0, POSTGRES_PASSWORD: "${JUDGE0_DB_PASSWORD:?set JUDGE0_DB_PASSWORD in .env}" }
+    volumes: [judge0db:/var/lib/postgresql/data]
+    restart: unless-stopped
+  judge0-redis:
+    image: redis:7-alpine
+    profiles: [judge0]
+    command: ["redis-server", "--requirepass", "${JUDGE0_DB_PASSWORD:?set JUDGE0_DB_PASSWORD in .env}"]
+    restart: unless-stopped
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    profiles: [judge0]
+    command: ["./scripts/server"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+    environment: &judge0env
+      RAILS_ENV: production
+      POSTGRES_HOST: judge0-db
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:?set JUDGE0_DB_PASSWORD in .env}
+      REDIS_HOST: judge0-redis
+      REDIS_PASSWORD: ${JUDGE0_DB_PASSWORD}
+      SECRET_KEY_BASE: ${JUDGE0_SECRET_KEY_BASE:?set JUDGE0_SECRET_KEY_BASE in .env}
+      AUTHN_HEADER: X-Auth-Token
+      AUTHN_TOKEN: ${JUDGE0_AUTH_TOKEN:?set JUDGE0_AUTH_TOKEN in .env}
+      ALLOW_ENABLE_NETWORK: "false"          # a client can never switch the network on
+      ENABLE_NETWORK: "false"
+      # Docker Desktop / WSL2 use cgroup v2, which this Judge0 release cannot use: enforce limits per process (rlimits) instead.
+      ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
+      ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "true"
+      CPU_TIME_LIMIT: "5"
+      MAX_CPU_TIME_LIMIT: "10"
+      WALL_TIME_LIMIT: "15"
+      MAX_WALL_TIME_LIMIT: "20"
+      MEMORY_LIMIT: "262144"
+      # Limits are per-process address-space limits here. A JVM or Node reserves GBs of *virtual* memory, so the cap is high; the container-level mem_limit below is the real ceiling.
+      MAX_MEMORY_LIMIT: "4194304"
+      STACK_LIMIT: "65536"
+      MAX_STACK_LIMIT: "65536"
+      MAX_PROCESSES_AND_OR_THREADS: "60"
+      MAX_MAX_PROCESSES_AND_OR_THREADS: "60"
+      MAX_FILE_SIZE: "1024"
+      MAX_MAX_FILE_SIZE: "1024"
+      MAX_NUMBER_OF_RUNS: "1"
+      MAX_MAX_NUMBER_OF_RUNS: "1"
+      ENABLE_WAIT_RESULT: "true"
+      ENABLE_COMPILER_OPTIONS: "false"
+      ENABLE_BATCHED_SUBMISSIONS: "false"
+      COUNT: "4"                    # parallel sandbox workers (the backend judges up to 4 tests at a time)
+    ports: ["127.0.0.1:${JUDGE0_PORT:-2358}:2358"]
+    restart: unless-stopped
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    profiles: [judge0]
+    command: ["./scripts/workers"]
+    privileged: true
+    mem_limit: 6g                 # real memory ceiling for everything user code can do
+    cpus: 6
+    depends_on: [judge0-db, judge0-redis]
+    environment: *judge0env
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  judge0db:

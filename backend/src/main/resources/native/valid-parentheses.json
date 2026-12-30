@@ -1,0 +1,117 @@
+{
+ "slug": "valid-parentheses",
+ "content": {
+  "statementMd": "## Valid Parentheses\n\nA string made only of the characters `(`, `)`, `[`, `]`, `{`, `}` is **valid** when every opening bracket is closed by a bracket of the same kind and brackets close in the correct order.\n\nPrint `true` if the string is valid, otherwise `false`.\n\n### Constraints\n* `1 <= length <= 10000`\n* Only the six bracket characters appear; there are no spaces.\n",
+  "inputFormatMd": "One line: the string.\n\nOutput: `true` or `false`.",
+  "license": "Original text written for CodeTrack; the problem idea is a generic algorithm exercise",
+  "author": "CodeTrack",
+  "starterCode": {
+   "python": "import sys\n\n\ndef is_valid(s):\n    # Write your solution here.\n    return False\n\n\ndef main():\n    data = sys.stdin.read().split()\n    res = is_valid(data[0])\n    print(str(res).lower())\n\n\nmain()\n",
+   "java": "import java.util.*;\n\npublic class Main {\n    static boolean isValid(String s) {\n        // Write your solution here.\n        return false;\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(isValid(sc.next()));\n    }\n}\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isValid(string s) {\n    // Write your solution here.\n    return false;\n}\n\nint main() {\n    string s; cin >> s;\n    cout << (isValid(s) ? \"true\" : \"false\") << endl;\n    return 0;\n}\n",
+   "javascript": "const data = require(\"fs\").readFileSync(0, \"utf8\").split(/\\s+/).filter(Boolean);\n\nfunction isValid(s) {\n  // Write your solution here.\n  return false;\n}\n\nconsole.log(String(isValid(data[0])));\n"
+  },
+  "referenceLanguage": "python",
+  "referenceCode": "import sys\ns = sys.stdin.read().split()[0]\npairs = {')': '(', ']': '[', '}': '{'}\nst = []\nok = True\nfor c in s:\n    if c in '([{': st.append(c)\n    elif not st or st.pop() != pairs[c]: ok = False; break\nprint(str(ok and not st).lower())\n",
+  "timeLimitMs": 2000,
+  "memoryLimitKb": 262144,
+  "tests": [
+   {
+    "input": "()[]{}\n",
+    "expectedOutput": "true",
+    "hidden": false,
+    "explanation": "Every bracket is closed by its own kind, in order."
+   },
+   {
+    "input": "(]\n",
+    "expectedOutput": "false",
+    "hidden": false,
+    "explanation": "A `(` cannot be closed by `]`."
+   },
+   {
+    "input": "([{}])\n",
+    "expectedOutput": "true",
+    "hidden": false,
+    "explanation": "Properly nested."
+   },
+   {
+    "input": "(\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": ")(\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "((()))\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "{[(])}\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "[\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "{{{{}}}}\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "(((((((((())))))))))\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "{}[]([{{}{}(({}[{}[]](()[]{})({}{}))){}{}[[{[]}[(){}[][]][()[]()()[]]()]({[]()[]})]}{}()][[]])\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "{}[]([{{}{}(({}[{[[]](()[]{})({}{}))){}{}[[{[]}[(){}[][]][()[]()()[]]()]({[]()[]})]}{}()][[]])\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "[]\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "]]\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "()\n",
+    "expectedOutput": "true",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "})\n",
+    "expectedOutput": "false",
+    "hidden": true,
+    "explanation": null
+   }
+  ]
+ }
+}

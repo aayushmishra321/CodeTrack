@@ -1,0 +1,14 @@
+target/
+node_modules/
+.next/
+.env
+*.log
+.idea/
+.vscode/
+# the dataset is a SEPARATE repo with no upstream licence: never vendor it here
+leetcode-company-wise-problems/
+/dataset/
+
+# local database backups contain personal data: never commit them
+backups/
+.dataset/

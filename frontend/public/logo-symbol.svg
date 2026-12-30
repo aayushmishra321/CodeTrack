@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" role="img" aria-label="CodeTrack"><defs>
+<linearGradient id="ga" x1="14" y1="104" x2="100" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#071B49"/><stop offset=".5" stop-color="#0878D1"/><stop offset="1" stop-color="#079DEB"/></linearGradient>
+<linearGradient id="ta" x1="38" y1="66" x2="108" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#079DEB"/><stop offset="1" stop-color="#08CDBD"/></linearGradient>
+</defs>
+<path d="M80.9 33.2A40 40 0 1 0 80.9 98.8" fill="none" stroke="url(#ga)" stroke-width="14" stroke-linecap="round"/>
+<rect x="47" y="74" width="9" height="14" rx="2.5" fill="#0878D1"/>
+<rect x="61" y="64" width="9" height="24" rx="2.5" fill="#079DEB"/>
+<rect x="75" y="54" width="9" height="34" rx="2.5" fill="#08CDBD"/>
+<path d="M38 64C56 62 76 52 100 42" fill="none" stroke="url(#ta)" stroke-width="5" stroke-linecap="round"/>
+<path d="M111 38L103.5 47L99.5 36.5Z" fill="#08CDBD" stroke="#08CDBD" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(3 6) scale(.85)">
+<g stroke="#fff" stroke-width="3.6" stroke-linejoin="round"><path d="M28 32v9c6 5 16 5 22 0v-9" fill="#071B49"/><path d="M8 24L39 13l31 11-31 11z" fill="#071B49"/></g>
+<path d="M28 32v9c6 5 16 5 22 0v-9" fill="#071B49"/><path d="M8 24L39 13l31 11-31 11z" fill="#071B49"/>
+<path d="M13 26.5v13" stroke="#08CDBD" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="42" r="3" fill="#08CDBD"/></g></svg>

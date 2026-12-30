@@ -1,0 +1,78 @@
+spring:
+  application.name: codetrack
+  cache:
+    # simple = in-process (default, fine for one instance); redis = shared, with a TTL, for several instances. See docs/05-deployment.md.
+    type: ${CACHE_TYPE:simple}
+    cache-names: problem,topics-public
+    redis: { time-to-live: "${CACHE_TTL:10m}", key-prefix: "codetrack:", use-key-prefix: true }
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+  datasource:
+    # DB_URL wins if set; otherwise it is built from DB_HOST/DB_PORT/DB_NAME (Render hands those out separately).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:codetrack}?reWriteBatchedInserts=true}
+    username: ${DB_USER:codetrack}
+    password: ${DB_PASSWORD:codetrack}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  jackson.default-property-inclusion: non_null
+  jackson.deserialization.fail-on-unknown-properties: true
+server:
+  port: ${PORT:8080}   # Render/Heroku-style hosts inject PORT
+  error.include-stacktrace: never
+  shutdown: graceful
+  # "native" only behind a proxy you control that OVERWRITES X-Forwarded-For (see infrastructure/nginx); otherwise the rate limiter and audit log would see the proxy address for every user.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+  health.redis.enabled: ${REDIS_HEALTH:false}
+codetrack:
+  dataset:
+    # Keep the dataset clone OUTSIDE this repo; never commit the CSVs (no upstream license).
+    source-dir: ${DATASET_DIR:../../leetcode-company-wise-problems}
+    git-url: ${DATASET_GIT_URL:}
+    auto-pull: ${DATASET_AUTO_PULL:false}
+    sync-cron: ${DATASET_SYNC_CRON:-}
+    run-on-startup: ${DATASET_IMPORT_ON_STARTUP:false}
+  auth:
+    # REQUIRED in production: >= 32 random bytes. If empty a random secret is generated per start (all tokens die on restart).
+    jwt-secret: ${JWT_SECRET:}
+    access-ttl: 15m
+    refresh-ttl: 14d
+    cookie-secure: ${AUTH_COOKIE_SECURE:true}
+    bcrypt-strength: 12
+    rate-limit-per-minute: 10
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
+  auth0:
+    # Sign in with Google via Auth0 (docs/07-auth0-google-login.md). All three of domain/client-id/client-secret are needed; empty = feature off.
+    domain: ${AUTH0_DOMAIN:}
+    client-id: ${AUTH0_CLIENT_ID:}
+    client-secret: ${AUTH0_CLIENT_SECRET:}          # server-side only, never sent to the browser
+    app-base-url: ${AUTH0_APP_BASE_URL:http://localhost:3000}   # the public origin of the web app (callback = <this>/api/auth/auth0/callback)
+    connection: ${AUTH0_CONNECTION:}                 # optional, e.g. google-oauth2 to skip the Universal Login chooser
+  execution:
+    # Code never runs inside this JVM: it is sent to Judge0 (docker compose --profile judge0 up -d).
+    enabled: ${EXECUTION_ENABLED:false}
+    judge0-url: ${JUDGE0_URL:http://localhost:2358}
+    auth-token: ${JUDGE0_AUTH_TOKEN:}
+    max-code-chars: 64000
+    max-stdin-chars: 20000
+    runs-per-minute: 20
+    submits-per-minute: 10
+    request-timeout-seconds: 30
+  mentor:
+    # Server-side only: the key never reaches the browser. Empty key => the mentor reports "not configured" and nothing is sent anywhere.
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-flash-lite-latest}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+    daily-limit: ${MENTOR_DAILY_LIMIT:30}
+    requests-per-minute: 6
+    max-message-chars: 2000
+    max-code-chars: 20000
+    max-output-tokens: 1200
+    timeout-seconds: 60

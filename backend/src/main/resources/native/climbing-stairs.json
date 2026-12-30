@@ -1,0 +1,81 @@
+{
+ "slug": "climbing-stairs",
+ "content": {
+  "statementMd": "## Climbing Stairs\n\nA staircase has `n` steps. You climb it taking either 1 or 2 steps at a time. In how many distinct orders of steps can you reach the top? Print that count.\n\n### Constraints\n* `1 <= n <= 45`\n",
+  "inputFormatMd": "One integer `n`.\n\nOutput: the number of ways.",
+  "license": "Original text written for CodeTrack; the problem idea is a generic algorithm exercise",
+  "author": "CodeTrack",
+  "starterCode": {
+   "python": "import sys\n\n\ndef climb_stairs(n):\n    # Write your solution here.\n    return 0\n\n\ndef main():\n    data = sys.stdin.read().split()\n    print(climb_stairs(int(data[0])))\n\n\nmain()\n",
+   "java": "import java.util.*;\n\npublic class Main {\n    static long climbStairs(int n) {\n        // Write your solution here.\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(climbStairs(sc.nextInt()));\n    }\n}\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long climbStairs(int n) {\n    // Write your solution here.\n    return 0;\n}\n\nint main() {\n    int n; cin >> n;\n    cout << climbStairs(n) << endl;\n    return 0;\n}\n",
+   "javascript": "const data = require(\"fs\").readFileSync(0, \"utf8\").split(/\\s+/).filter(Boolean);\n\nfunction climbStairs(n) {\n  // Write your solution here.\n  return 0;\n}\n\nconsole.log(String(climbStairs(parseInt(data[0]))));\n"
+  },
+  "referenceLanguage": "python",
+  "referenceCode": "n = int(input())\na, b = 1, 1\nfor _ in range(n - 1): a, b = b, a + b\nprint(b)\n",
+  "timeLimitMs": 2000,
+  "memoryLimitKb": 262144,
+  "tests": [
+   {
+    "input": "2\n",
+    "expectedOutput": "2",
+    "hidden": false,
+    "explanation": "`1+1` or `2`."
+   },
+   {
+    "input": "3\n",
+    "expectedOutput": "3",
+    "hidden": false,
+    "explanation": "`1+1+1`, `1+2`, `2+1`."
+   },
+   {
+    "input": "5\n",
+    "expectedOutput": "8",
+    "hidden": false,
+    "explanation": null
+   },
+   {
+    "input": "1\n",
+    "expectedOutput": "1",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "4\n",
+    "expectedOutput": "5",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "10\n",
+    "expectedOutput": "89",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "20\n",
+    "expectedOutput": "10946",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "30\n",
+    "expectedOutput": "1346269",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "40\n",
+    "expectedOutput": "165580141",
+    "hidden": true,
+    "explanation": null
+   },
+   {
+    "input": "45\n",
+    "expectedOutput": "1836311903",
+    "hidden": true,
+    "explanation": null
+   }
+  ]
+ }
+}

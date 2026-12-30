@@ -47,5 +47,4 @@ services:
       - { key: GEMINI_MODEL, value: gemini-flash-lite-latest }
       # ---- code execution: Judge0 cannot run on Render (needs privileged containers). Host it elsewhere, then set these two + EXECUTION_ENABLED=true.
       - { key: EXECUTION_ENABLED, value: "false" }
-      - { key: JUDGE0_URL, sync: false }
-      - { key: JUDGE0_AUTH_TOKEN, sync: false }
+      # later: add JUDGE0_URL and JUDGE0_AUTH_TOKEN in the Render dashboard (Environment) and set EXECUTION_ENABLED=true

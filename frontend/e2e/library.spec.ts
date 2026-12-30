@@ -41,6 +41,13 @@ test.describe("study library", () => {
     const svg = page.locator("article svg[aria-label='Diagram']").first();
     await expect(svg).toBeVisible({ timeout: 20_000 });
     expect(await page.locator("article pre code.language-mermaid").count()).toBe(0);
+    // wide diagrams stay readable (they scroll instead of shrinking) and can be expanded
+    await page.goto("/library/cn/textbook/04-data-link-layer");
+    await expect(page.locator("article svg[aria-label='Diagram']").first()).toBeVisible({ timeout: 20_000 });
+    await expectAccessible(page, "note with diagrams");
+    await page.getByRole("button", { name: "Expand diagram" }).first().click();
+    await expect(page.getByRole("dialog").locator("svg[aria-label='Diagram']")).toBeVisible();
+    await page.keyboard.press("Escape");
     await page.goto("/library/toc/textbook/05-context-free-grammars-cfg");
     await expect(page.locator("article .katex").first()).toBeVisible();
   });

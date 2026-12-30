@@ -88,7 +88,7 @@ An LL(1) parser is analogous to a deterministic decision tree at a restaurant. G
 
 ```mermaid
 flowchart LR
-    subgraph Table[LL(1) Parsing Table]
+    subgraph Table["LL(1) Parsing Table"]
         direction LR
         A["M[E, id] = E→T E'"] 
         B["M[E, (] = E→T E'"]
@@ -604,14 +604,14 @@ This is like memorizing the result of a frequently used calculation (e.g., 7 × 
 
 ```mermaid
 flowchart TD
-    A[Instruction: a = b + c] --> B{Check hash for (+, b, c)}
-    B -->|Not found| C[Add to hash: (+,b,c) → a]
+    A[Instruction: a = b + c] --> B{"Check hash for (+, b, c)"}
+    B -->|Not found| C["Add to hash: (+,b,c) → a"]
     C --> D[Next: d = b + c]
     D --> E{Check hash}
     E -->|Found: a| F[Replace with d = a]
     F --> G[Next: e = d + f]
-    G --> H{Check hash for (+, d, f)}
-    H -->|Not found| I[Add to hash: (+,d,f) → e]
+    G --> H{"Check hash for (+, d, f)"}
+    H -->|Not found| I["Add to hash: (+,d,f) → e"]
     I --> J[Next: f = b + c]
     J --> K{Check hash}
     K -->|Found: a| L[Replace with f = a]

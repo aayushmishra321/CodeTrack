@@ -91,6 +91,19 @@ function outsideFences(md, fn) {
   flush();
   return out.join("\n");
 }
+/**
+ * Mermaid is strict about unquoted labels: `A[Add to hash: (+,b,c)]` or `subgraph T[LL(1) Table]` fail to parse because of the parentheses.
+ * Quote those labels (cylinder `[(..)]`, parallelogram `[/../]` and already-quoted labels are left alone).
+ */
+function fixMermaid(block) {
+  if (!/^\s*(graph|flowchart)\b/.test(block)) return block;
+  const quoted = [];   // park existing "..." labels so their contents (which may hold brackets) are never touched
+  const parked = block.replace(/"[^"\n]*"/g, (m) => `\u0001${quoted.push(m) - 1}\u0001`);
+  return parked
+    .replace(/(\b[A-Za-z_][\w-]*)\[([^\[\]\n\u0001]*[()][^\[\]\n\u0001]*)\]/g, (m, id, label) => (/^[(/\\]/.test(label) && /[)/\\]$/.test(label) ? m : `${id}["${label}"]`))
+    .replace(/(\b[A-Za-z_][\w-]*)\{([^{}\n\u0001]*[()][^{}\n\u0001]*)\}/g, (m, id, label) => `${id}{"${label}"}`)
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => quoted[Number(i)]);
+}
 /** The page header already shows the title, so the note body starts after its H1. */
 function dropFirstH1(md) {
   const lines = md.split("\n"); let fenced = false;
@@ -268,7 +281,8 @@ async function copyImage(abs, source) {
   const name = slugify(rel.replace(/\.[^.]+$/, "")) + (raster ? ".webp" : ext);
   const dest = join(IMG, source, name); mkdirSync(dirname(dest), { recursive: true });
   try {
-    if (raster) await sharp(abs).resize({ width: 1400, withoutEnlargement: true }).webp({ quality: 84, effort: 5 }).toFile(dest);
+    // Diagrams are line art with small text: keep them lossless and (almost) full size so the labels stay sharp. Photos get lossy WebP.
+    if (raster) await sharp(abs).resize({ width: 2600, withoutEnlargement: true }).webp(ext === ".png" ? { lossless: true, effort: 5 } : { quality: 84, effort: 5 }).toFile(dest);
     else copyFileSync(abs, dest);
   } catch (e) { bump(`image failed ${rel}: ${e.message}`); imageCache.set(key, null); return null; }
   imageBytes += statSync(dest).size; imageCount++;
@@ -325,6 +339,7 @@ async function processBody(note) {
     if (existsSync(abs)) return `[${text}](${ghUrl(note, abs)})`;
     return text;
   }));
+  md = md.replace(/```mermaid\n([\s\S]*?)```/g, (m, b) => "```mermaid\n" + fixMermaid(b) + "```");
   // Cosmetic: emoji-heavy decorative lines and nav links back to the README
   md = md.replace(/^\s*\[?←?\s*Back to (README|Index|Top)[^\n]*$/gim, "").replace(/\n{4,}/g, "\n\n\n").trim() + "\n";
   note.math = /\$\$|\$[^$\n]*\\[a-zA-Z]+[^$\n]*\$/.test(outsideFences(md, (t) => t));   // LaTeX: only these notes get the maths renderer, so "$5 and $10" elsewhere stays plain text

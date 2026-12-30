@@ -40,10 +40,12 @@ const components: Components = {
     // Diagrams are mostly transparent PNGs: give them a light card so they stay legible in dark mode. Width attributes from the notes are only a hint.
     img: ({ src, alt, width }) => {
       const url = typeof src === "string" ? src : undefined;
-      return (
+      const img = (
         // eslint-disable-next-line @next/next/no-img-element -- static diagrams; sizes come from the notes themselves
         <img src={url} alt={alt ?? ""} loading="lazy" decoding="async" style={{ maxWidth: "100%", width: width ? Number(width) || undefined : undefined }} className="my-3 h-auto rounded-xl border bg-white p-2 shadow-sm" />
       );
+      // Click a diagram to open it at full size in a new tab (class diagrams are wider than the reading column).
+      return url ? <a href={url} target="_blank" rel="noopener noreferrer" title="Open full size" aria-label={`${alt || "Image"} (opens full size)`} className="inline-block max-w-full">{img}</a> : img;
     },
     div: ({ children }) => <div className="my-2 overflow-x-auto">{children}</div>,
 };

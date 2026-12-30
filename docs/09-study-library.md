@@ -69,3 +69,14 @@ anything it could not resolve (missing images and so on).
 * **Maths**: KaTeX for the 9 notes that use LaTeX (`$...$`); other notes keep `$` as plain text.
 * **Search**: one box on `/library` searches every note title, topic and summary (a ~100 KB index is fetched on first keystroke); each subject page has its own filter.
 * **Progress**: "Mark as read" is stored per browser (localStorage); the 28 original chapters keep their old keys, so earlier progress survives. Old `/library/05-...` URLs redirect.
+
+## Ask the library (AI)
+
+`/library/ask` answers questions from the notes only (retrieval-augmented generation, nothing stored).
+
+1. `node frontend/scripts/build-library-chunks.mjs` (run after the sync script) cuts the notes into ~6,500 heading-aware chunks and writes `backend/src/main/resources/library/chunks.json.gz` (about 1.2 MB).
+2. The backend loads that file lazily and ranks chunks with an in-memory BM25 index (title and heading boosts, light stemming, English and Hinglish stop-words, at most 2 chunks per note, optional focus on one note via "Ask AI about this note").
+3. The best 6 chunks are sent to Gemini inside a per-request random delimiter, with an explicit `Reply language` line (English, Hinglish or Hindi). The model must cite `[n]`, decline non-CS questions and say when the library does not cover something; the page lists only the notes the answer cites.
+4. **Hinglish**: questions written in Hinglish (Roman letters) or Devanagari are first rewritten into English search keywords (a second, cheap model call that costs no extra quota), and the answer comes back in Hinglish by default. The answer-language selector can force English, Hinglish or Hindi.
+
+It reuses the AI mentor's setup: `GEMINI_API_KEY` enables it, and `MENTOR_DAILY_LIMIT` (default 30) is one shared daily allowance for the mentor and the library; a failed model call is refunded. A per-user limit of 6 questions per minute and one request in flight per user apply. Answers are advisory and the cited notes are always shown so they can be checked.

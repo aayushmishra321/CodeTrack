@@ -36,15 +36,26 @@ public class GeminiClient implements AiModel {
         body.putObject("generationConfig").put("maxOutputTokens", props.maxOutputTokens()).put("temperature", 0.4);
         JsonNode r;
         try {
-            r = http.post().uri("/v1beta/models/{m}:generateContent", props.model()).header("x-goog-api-key", props.apiKey())
-                    .contentType(MediaType.APPLICATION_JSON).body(mapper.writeValueAsBytes(body)).retrieve().body(JsonNode.class);
+            byte[] payload = mapper.writeValueAsBytes(body);
+            try { r = post(payload); }
+            catch (org.springframework.web.client.RestClientResponseException e) {
+                if (e.getStatusCode().value() != 503) throw e;               // Gemini sheds load now and then ("high demand"): one short retry usually succeeds
+                Thread.sleep(1500);
+                r = post(payload);
+            }
         } catch (Exception e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             // the message of an HTTP error can echo request details; log the type and status only
             Throwable root = e; while (root.getCause() != null && root.getCause() != root) root = root.getCause();
             log.warn("Gemini request failed: {}", e.getClass().getSimpleName() + (e instanceof org.springframework.web.client.RestClientResponseException re ? " HTTP " + re.getStatusCode().value() : "") + " (cause " + root.getClass().getSimpleName() + ")");
             throw new UnavailableException("The AI service is unavailable right now", e);
         }
         return extract(r);
+    }
+
+    private JsonNode post(byte[] payload) {
+        return http.post().uri("/v1beta/models/{m}:generateContent", props.model()).header("x-goog-api-key", props.apiKey())
+                .contentType(MediaType.APPLICATION_JSON).body(payload).retrieve().body(JsonNode.class);
     }
 
     static String extract(JsonNode r) {

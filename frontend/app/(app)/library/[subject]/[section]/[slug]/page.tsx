@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, Clock, ExternalLink, ListTree } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, ExternalLink, ListTree, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownDoc } from "@/components/app/markdown-doc";
 import { ReadButton } from "@/components/app/library-read-button";
 import { Card } from "@/components/ui/card";
-import { allNoteParams, getNote, noteKey } from "@/lib/library";
+import { allNoteParams, getNote, noteHref, noteKey } from "@/lib/library";
 
 type P = { subject: string; section: string; slug: string };
 export const dynamicParams = false;
@@ -32,7 +32,10 @@ export default async function NotePage({ params }: { params: Promise<P> }) {
             {note.number ? <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent">Chapter {note.number}</span> : <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent">{section.title}</span>}
             <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{note.minutes} min read</span>
           </p>
-          <ReadButton slug={noteKey(subject.slug, section.slug, note)} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/library/ask?note=${noteHref(subject.slug, section.slug, note.slug)}&title=${encodeURIComponent(note.title)}`} className="inline-flex items-center gap-2 rounded-xl border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted"><Sparkles className="size-4 text-accent" aria-hidden />Ask AI about this note</Link>
+            <ReadButton slug={noteKey(subject.slug, section.slug, note)} />
+          </div>
         </Card>
         <Card className="p-6 sm:p-8">
           <h1 className="mb-5 text-3xl font-semibold tracking-tight">{note.title}</h1>

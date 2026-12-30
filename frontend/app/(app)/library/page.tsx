@@ -1,4 +1,4 @@
-import { Scale } from "lucide-react";
+import { Scale, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LibraryHome } from "@/components/app/library-home";
@@ -17,7 +17,9 @@ export default function LibraryPage() {
   return (
     <>
       <PageHeader title="Study Library" description={`${total} notes across ${subjects.length} subjects: core CS, system design and low-level design, organised by subject and topic.`}
-        actions={<Link href="/library/sources" className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"><Scale className="size-4" aria-hidden />Sources &amp; licences</Link>} />
+        actions={<div className="flex flex-wrap items-center gap-4">
+          <Link href="/library/ask" className="btn-3d inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium"><Sparkles className="size-4" aria-hidden />Ask the library (AI)</Link>
+          <Link href="/library/sources" className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"><Scale className="size-4" aria-hidden />Sources &amp; licences</Link></div>} />
       <LibraryHome subjects={cards} />
     </>
   );

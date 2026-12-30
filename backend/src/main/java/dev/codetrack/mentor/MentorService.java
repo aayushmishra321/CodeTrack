@@ -2,11 +2,9 @@ package dev.codetrack.mentor;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.codetrack.common.ActivityLog;
 import dev.codetrack.common.ApiExceptionHandler.BadRequestException;
 import dev.codetrack.common.ApiExceptionHandler.NotFoundException;
 import dev.codetrack.common.ApiExceptionHandler.ServiceUnavailableException;
-import dev.codetrack.common.ApiExceptionHandler.TooManyRequestsException;
 import dev.codetrack.execution.Languages;
 import dev.codetrack.execution.UserRateLimiter;
 import java.time.Instant;
@@ -31,18 +29,14 @@ public class MentorService {
     public record ConversationDetail(Conversation conversation, List<Message> messages) {}
 
     static final int MAX_MESSAGES = 40, CONTEXT_TURNS = 12;
-    private final AiModel model; private final MentorProperties props; private final JdbcClient db; private final ObjectMapper json; private final UserRateLimiter limiter; private final ActivityLog activity;
+    private final AiModel model; private final MentorProperties props; private final JdbcClient db; private final ObjectMapper json; private final UserRateLimiter limiter; private final AiQuota quota;
 
-    public MentorService(AiModel model, MentorProperties props, JdbcClient db, ObjectMapper json, UserRateLimiter limiter, ActivityLog activity) {
-        this.model = model; this.props = props; this.db = db; this.json = json; this.limiter = limiter; this.activity = activity;
+    public MentorService(AiModel model, MentorProperties props, JdbcClient db, ObjectMapper json, UserRateLimiter limiter, AiQuota quota) {
+        this.model = model; this.props = props; this.db = db; this.json = json; this.limiter = limiter; this.quota = quota;
     }
 
     public Status status(long uid) {
-        return new Status(props.enabled(), props.enabled() ? props.model() : null, props.dailyLimit(), used(uid), props.maxMessageChars(), props.maxCodeChars());
-    }
-
-    private int used(long uid) {
-        return db.sql("SELECT request_count FROM ai_usage_daily WHERE user_id=? AND usage_date=?").param(uid).param(activity.today(uid)).query(Integer.class).optional().orElse(0);
+        return new Status(props.enabled(), props.enabled() ? props.model() : null, props.dailyLimit(), quota.used(uid), props.maxMessageChars(), props.maxCodeChars());
     }
 
     public Reply ask(long uid, Request r) {
@@ -69,7 +63,7 @@ public class MentorService {
 
         limiter.check(uid, "mentor", props.requestsPerMinute());
         try (var ignored = limiter.acquire(uid + 1_000_000_000L)) {          // separate single-flight slot from code execution
-            int count = claimQuota(uid);
+            int count = quota.claim(uid);
             String context = problem == null ? null : (String) problem[3];
             String summary = kind.equals("RECOMMEND") ? learnerSummary(uid) : null;
             List<AiModel.Turn> turns = new ArrayList<>();
@@ -77,26 +71,12 @@ public class MentorService {
             turns.add(new AiModel.Turn("user", Prompts.userTurn(message, context, r.code(), r.language(), summary)));
             String reply;
             try { reply = model.generate(Prompts.system(kind), turns); }
-            catch (AiModel.UnavailableException e) { refund(uid); throw new ServiceUnavailableException(e.getMessage()); }
+            catch (AiModel.UnavailableException e) { quota.refund(uid); throw new ServiceUnavailableException(e.getMessage()); }
             history.add(new Message("user", message.isEmpty() ? "(" + kind.toLowerCase() + ")" : message, Instant.now(), r.code() != null && !r.code().isBlank()));
             history.add(new Message("model", reply, Instant.now(), false));
             long id = save(uid, convId, kind, problem == null ? null : (Long) problem[0], history);
             return new Reply(id, kind, reply, Math.max(0, props.dailyLimit() - count), true);
         } catch (RuntimeException e) { throw e; } catch (Exception e) { throw new IllegalStateException(e); }
-    }
-
-    private int claimQuota(long uid) {
-        Integer c = db.sql("""
-            INSERT INTO ai_usage_daily(user_id, usage_date, request_count) VALUES (:u, :d, 1)
-            ON CONFLICT (user_id, usage_date) DO UPDATE SET request_count = ai_usage_daily.request_count + 1 WHERE ai_usage_daily.request_count < :l
-            RETURNING request_count""").param("u", uid).param("d", activity.today(uid)).param("l", props.dailyLimit()).query(Integer.class).optional().orElse(null);
-        if (c == null) throw new TooManyRequestsException("Daily AI mentor limit reached (" + props.dailyLimit() + " requests). It resets at midnight in your time zone.");
-        return c;
-    }
-
-    /** A failed model call must not use up the learner's quota. */
-    private void refund(long uid) {
-        db.sql("UPDATE ai_usage_daily SET request_count = GREATEST(request_count - 1, 0) WHERE user_id=? AND usage_date=?").param(uid).param(activity.today(uid)).update();
     }
 
     // ------------------------------------------------------------ context

@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },   // dev-only Next.js badge; bottom-left it sat on top of the sidebar's Collapse button
   // Standalone output is for the Docker image (frontend/Dockerfile); Vercel builds its own output and must not get it.
   output: process.env.VERCEL ? undefined : "standalone",
+  // The original 28 system-design chapters lived at /library/<NN-slug>; the library is now organised by subject.
+  async redirects() {
+    return [{ source: "/library/:slug(\\d{2}-[a-z0-9-]+)", destination: "/library/system-design/case-studies/:slug", permanent: true }];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${BACKEND}/api/:path*` }];
   },

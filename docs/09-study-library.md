@@ -1,0 +1,71 @@
+# Study Library: how the notes are organised and synced
+
+The Study Library (`/library`) holds **420 notes in 11 subjects**. Every page is static (read from
+`frontend/content/library` at build time), so it needs no backend and no database.
+
+```
+Subject            Sections                                         Notes
+System Design      Core concepts · Building blocks · Case studies    121
+                   · Further reading
+Operating Systems  Textbook chapters · Interview Q&A                  30
+Computer Networks  Textbook chapters · Interview Q&A                  47
+DBMS & SQL         Textbook chapters · Interview Q&A                  33
+OOP                Textbook (C++) · Interview Q&A (Java)              45
+Low-Level Design   OOP concepts · 33 design problems                  43
+DSA                Textbook chapters                                  16
+Computer Org.      Textbook chapters · Interview Q&A                  14
+Compiler Design   Textbook chapters                                  12
+Theory of Comp.    Textbook chapters                                  12
+REST & API Design  Interview guide                                    47
+```
+
+URLs: `/library` → `/library/<subject>` → `/library/<subject>/<section>/<note>`; `/library/sources` lists every source and licence.
+
+## Where the notes come from
+
+| Source (upstream author) | Licence | Used for |
+|---|---|---|
+| CS-Fundamentals (Manish Kumar Sah) | MIT | textbook chapters for OS, CN, DBMS, OOP (C++), DSA, COA, Compiler Design, TOC |
+| CS-Fundamentals-Interview (Jayraj) | MIT | Interview Q&A pages (OS, CN, DBMS, OOP, COA), REST API guide, system-design building blocks and platform designs |
+| system-design-primer (Donne Martin) | CC BY 4.0 | core concepts (the README split by topic) and 8 worked solutions |
+| awesome-low-level-design (Ashish Pratap Singh) | GPL-3.0 | OOP concept pages and 33 LLD problems |
+| awesome-system-design-resources (Ashish Pratap Singh) | GPL-3.0 | curated resource list |
+| aayushmishra321/system-design-notes | own | 28 chapter summaries of *System Design Interview* (Alex Xu) |
+
+**Not bundled, on purpose.** `Placement-Preparation` and `LastMinuteNotes` have no licence file (so nobody may
+republish them), and `system-design` (Karan Pratap Singh) and `system-design-101` (ByteByteGo) are CC BY-NC-ND, which forbids
+republishing adapted copies. The Sources page links to the originals instead. If you get the authors' written permission, add a
+section for them in `scripts/sync-study-library.mjs` and re-run it.
+
+Each note ends with its source, author, licence and a link to the original file. Full licence texts are copied to
+`frontend/content/library/licenses/`.
+
+## How the structure was decided
+
+* **Textbook chapters** (CS-Fundamentals) keep their chapter numbers and order.
+* **Interview pages** (CS-Fundamentals-Interview) are grouped and ordered exactly as each folder's README table of contents
+  (for example Process Management → Synchronization → Memory → File Systems). Pages missing from a README go to *More topics*
+  (or *Stream processing*). The shared `OS_COA` folder is split into **Operating Systems** and **Computer Organization**.
+* **The Primer's README** is one long page, so it is split by `##` section into 17 short notes. In-page links such as
+  `#cap-theorem` are re-pointed at the note that now holds the heading.
+* Overlap between repos (e.g. OS in four repos) is kept apart by section: textbook vs interview Q&A vs case studies.
+
+## Re-syncing
+
+```bash
+# clone (or git pull) the source repos side by side in one folder, then:
+node frontend/scripts/sync-system-design-notes.mjs <clone of system-design-notes>   # only if those chapters changed
+node frontend/scripts/sync-study-library.mjs <folder containing the clones>
+```
+
+The script rewrites `frontend/content/library/` (Markdown + `manifest.json`), `frontend/public/library-index.json` (search)
+and `frontend/public/notes/library/` (images, rasters shrunk to WebP). It fixes relative image and note links, turns links to
+files that are not notes into GitHub links, removes badges, and flags the few notes that contain LaTeX. It prints a report of
+anything it could not resolve (missing images and so on).
+
+## What the pages support
+
+* **Diagrams**: ```` ```mermaid ```` blocks (about 150 notes) render as SVG in the browser; the Mermaid library is only downloaded on pages that contain one.
+* **Maths**: KaTeX for the 9 notes that use LaTeX (`$...$`); other notes keep `$` as plain text.
+* **Search**: one box on `/library` searches every note title, topic and summary (a ~100 KB index is fetched on first keystroke); each subject page has its own filter.
+* **Progress**: "Mark as read" is stored per browser (localStorage); the 28 original chapters keep their old keys, so earlier progress survives. Old `/library/05-...` URLs redirect.

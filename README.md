@@ -50,7 +50,7 @@ A coding-interview preparation platform built on company-wise LeetCode lists: tr
 | **Coding workspace** | Monaco editor (Java, Python, C++, JavaScript), per-problem drafts, and three run modes: *Run* (your own input), *Run samples*, *Submit* (all tests incl. hidden, judge-verified). Code executes in **Judge0**, never inside the API process. |
 | **AI mentor** | Hints, code review, dry runs, interview practice and recommendations via Gemini. Server-side key, advisory only, quota-limited, conversations private and deletable. |
 | **XP & leaderboard** | XP only for *judge-verified* first solves of native problems and for achievements. Opt-in leaderboard. |
-| **Study Library** | 28 system-design chapters (scaling, rate limiter, consistent hashing, key-value store, chat, payments, stock exchange, ...) with diagrams, a table of contents and read-progress. |
+| **Study Library** | 420 notes in 11 subjects (system design, OS, networks, DBMS, OOP, low-level design, DSA, computer organisation, compilers, theory of computation, REST), grouped by topic, with Mermaid diagrams, search, a table of contents and read-progress. Sources and licences: [docs/09](docs/09-study-library.md). |
 | **Sign-in** | Email/password **and** "Continue with Google" through Auth0 Universal Login. Rotating refresh tokens in an HttpOnly cookie, email verification, password reset. |
 | **Admin** | User management (enable/disable, grant/revoke admin with lock-out guards), audit log, native-problem status, dataset imports. |
 | **UI** | Glassmorphism design with light/dark themes, responsive down to phone width, WCAG 2.1 AA checks (axe) in CI. |
@@ -354,8 +354,8 @@ codetrack-platform/
 ├── frontend/                Next.js app
 │   ├── app/                 routes: (auth), (app) dashboard pages, library
 │   ├── components/          ui primitives + app components
-│   ├── content/system-design   Study Library chapters (Markdown)
-│   └── scripts/             sync-system-design-notes.mjs
+│   ├── content/library      Study Library notes + manifest.json (generated)
+│   └── scripts/             sync-study-library.mjs, sync-system-design-notes.mjs
 ├── dataset-importer/        notes on the dataset sync
 ├── infrastructure/nginx/    reverse proxy config
 ├── scripts/                 backup / restore / start helpers
@@ -382,6 +382,6 @@ More docs: [feature checklist](docs/01-feature-checklist.md) · [architecture](d
 * **Single backend instance:** the rate limiters are in-process (see [docs/05-deployment.md](docs/05-deployment.md)).
 * **Judge0** needs a privileged container and, on cgroup-v2 hosts (Docker Desktop/WSL2), limits are approximate. Never expose its port beyond localhost.
 * **Dataset licence:** the upstream lists have no licence, so the CSVs are never committed here; only metadata and links are stored.
-* **Study Library diagrams** come from a published book (the notes summarise *System Design Interview*, Vol. 1 and 2, by Alex Xu); replace them before a public launch.
+* **Study Library content** comes from open repositories (MIT, CC BY, GPL-3.0; see `/library/sources`). The 28 *System Design Interview* chapter summaries use diagrams from a published book (Alex Xu); replace them before a public launch.
 * **Real Auth0/Google round trip** was verified only against a fake Auth0 and UI stubs in tests, plus a live check that Auth0 redirects to Google with the configured tenant.
 * No metrics/alerting, and accessibility is machine-checked (axe) plus screenshot review, without a screen-reader pass.

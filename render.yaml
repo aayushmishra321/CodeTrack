@@ -1,28 +1,24 @@
 # Render Blueprint: the CodeTrack backend (Spring Boot) + PostgreSQL. Nothing is created until you apply it in the Render dashboard
 # (New > Blueprint > pick this repo). The frontend is deployed separately on Vercel; see docs/08-deploy-vercel-render.md.
-databases:
-  - name: codetrack-db
-    databaseName: codetrack
-    user: codetrack
-    region: singapore          # keep the same region as the web service (private network, lower latency)
-    plan: free                 # FREE POSTGRES EXPIRES after a limited period: move to a paid plan before relying on it
+# No database is created here: the backend reuses an EXISTING Render PostgreSQL (free accounts may have only one free database).
+# CodeTrack lives in its own schema "codetrack", so tables of any other app in that database are never touched.
 
 services:
   - type: web
     name: codetrack-backend
     runtime: docker
-    region: singapore
+    region: oregon             # MUST match your existing database region (private network, lower latency)
     plan: free                 # free instances sleep when idle (first request is slow) and have 512 MB RAM; "starter" is the sensible minimum
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health/readiness
     envVars:
-      # ---- database (Flyway creates the schema on first start)
-      - { key: DB_HOST, fromDatabase: { name: codetrack-db, property: host } }
-      - { key: DB_PORT, fromDatabase: { name: codetrack-db, property: port } }
-      - { key: DB_NAME, fromDatabase: { name: codetrack-db, property: database } }
-      - { key: DB_USER, fromDatabase: { name: codetrack-db, property: user } }
-      - { key: DB_PASSWORD, fromDatabase: { name: codetrack-db, property: password } }
+      # ---- database: copy these from your existing database's page (Connections > Internal). Flyway creates the "codetrack" schema on first start.
+      # DB_URL looks like: jdbc:postgresql://<internal-host>:5432/<database>?currentSchema=codetrack&reWriteBatchedInserts=true
+      - { key: DB_URL, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }
+      - { key: SPRING_FLYWAY_SCHEMAS, value: codetrack }
       # ---- security
       - { key: JWT_SECRET, generateValue: true }       # Render generates a random value once; changing it logs everyone out
       - { key: AUTH_COOKIE_SECURE, value: "true" }

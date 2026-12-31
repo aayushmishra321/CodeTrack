@@ -66,3 +66,18 @@ export function getNote(subjectSlug: string, sectionSlug: string, slug: string) 
   const prev: Neighbour | null = flat[i - 1] ?? null, next: Neighbour | null = flat[i + 1] ?? null;
   return { subject, section, note, body, headings: headings(body), prev, next, source: getSource(note.source) };
 }
+
+const cardCounts = new Map<string, Record<string, number>>();
+/** How many interview-quiz questions a note has (0 when none); read from the generated public/library-cards files at build time. */
+export function noteQuestionCount(subjectSlug: string, sectionSlug: string, slug: string): number {
+  let counts = cardCounts.get(subjectSlug);
+  if (!counts) {
+    counts = {};
+    try {
+      const f = JSON.parse(readFileSync(join(process.cwd(), "public", "library-cards", `${subjectSlug}.json`), "utf8")) as { cards: [string, string][] };
+      for (const [, href] of f.cards) counts[href] = (counts[href] ?? 0) + 1;
+    } catch { /* subject has no quiz cards */ }
+    cardCounts.set(subjectSlug, counts);
+  }
+  return counts[`/library/${subjectSlug}/${sectionSlug}/${slug}`] ?? 0;
+}

@@ -51,6 +51,7 @@ A coding-interview preparation platform built on company-wise LeetCode lists: tr
 | **AI mentor** | Hints, code review, dry runs, interview practice and recommendations via Gemini. Server-side key, advisory only, quota-limited, conversations private and deletable. |
 | **XP & leaderboard** | XP only for *judge-verified* first solves of native problems and for achievements. Opt-in leaderboard. |
 | **Study Library** | 420 notes in 11 subjects (system design, OS, networks, DBMS, OOP, low-level design, DSA, computer organisation, compilers, theory of computation, REST), grouped by topic, with Mermaid diagrams, search, a table of contents and read-progress. Sources and licences: [docs/09](docs/09-study-library.md). |
+| **Interview quiz** | About 1,400 interview questions from the notes as flashcards with spaced repetition (Again / Hard / Good / Easy), per subject or per note; the schedule is saved per account. [docs/09](docs/09-study-library.md#interview-quiz-spaced-repetition) |
 | **Ask the library (AI)** | Ask questions in English, Hinglish or Hindi and get an answer built only from the notes, with numbered citations to the exact notes. Shares the AI mentor's Gemini key and daily allowance. [docs/09](docs/09-study-library.md#ask-the-library-ai) |
 | **Sign-in** | Email/password **and** "Continue with Google" through Auth0 Universal Login. Rotating refresh tokens in an HttpOnly cookie, email verification, password reset. |
 | **Admin** | User management (enable/disable, grant/revoke admin with lock-out guards), audit log, native-problem status, dataset imports. |
@@ -356,7 +357,7 @@ codetrack-platform/
 │   ├── app/                 routes: (auth), (app) dashboard pages, library
 │   ├── components/          ui primitives + app components
 │   ├── content/library      Study Library notes + manifest.json (generated)
-│   └── scripts/             sync-study-library.mjs, build-library-chunks.mjs, sync-system-design-notes.mjs
+│   └── scripts/             sync-study-library.mjs, build-library-chunks.mjs, build-library-cards.mjs, sync-system-design-notes.mjs
 ├── dataset-importer/        notes on the dataset sync
 ├── infrastructure/nginx/    reverse proxy config
 ├── scripts/                 backup / restore / start helpers

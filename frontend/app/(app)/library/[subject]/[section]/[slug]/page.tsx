@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, Clock, ExternalLink, ListTree, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, ExternalLink, Layers, ListTree, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownDoc } from "@/components/app/markdown-doc";
 import { ReadButton } from "@/components/app/library-read-button";
 import { Card } from "@/components/ui/card";
-import { allNoteParams, getNote, noteHref, noteKey } from "@/lib/library";
+import { allNoteParams, getNote, noteHref, noteKey, noteQuestionCount } from "@/lib/library";
 
 type P = { subject: string; section: string; slug: string };
 export const dynamicParams = false;
@@ -21,6 +21,7 @@ export default async function NotePage({ params }: { params: Promise<P> }) {
   const found = getNote(sub, sec, slug);
   if (!found) notFound();
   const { subject, section, note, body, headings, prev, next, source } = found;
+  const questions = noteQuestionCount(subject.slug, section.slug, note.slug);
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_16rem]">
       <article className="min-w-0">
@@ -34,6 +35,7 @@ export default async function NotePage({ params }: { params: Promise<P> }) {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/library/ask?note=${noteHref(subject.slug, section.slug, note.slug)}&title=${encodeURIComponent(note.title)}`} className="inline-flex items-center gap-2 rounded-xl border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted"><Sparkles className="size-4 text-accent" aria-hidden />Ask AI about this note</Link>
+            {questions > 0 && <Link href={`/library/quiz?note=${noteHref(subject.slug, section.slug, note.slug)}&title=${encodeURIComponent(note.title)}`} className="inline-flex items-center gap-2 rounded-xl border bg-card px-3.5 py-2 text-sm font-medium hover:bg-muted"><Layers className="size-4" aria-hidden />Quiz yourself ({questions})</Link>}
             <ReadButton slug={noteKey(subject.slug, section.slug, note)} />
           </div>
         </Card>

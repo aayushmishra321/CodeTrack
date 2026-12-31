@@ -80,3 +80,14 @@ anything it could not resolve (missing images and so on).
 4. **Hinglish**: questions written in Hinglish (Roman letters) or Devanagari are first rewritten into English search keywords (a second, cheap model call that costs no extra quota), and the answer comes back in Hinglish by default. The answer-language selector can force English, Hinglish or Hindi.
 
 It reuses the AI mentor's setup: `GEMINI_API_KEY` enables it, and `MENTOR_DAILY_LIMIT` (default 30) is one shared daily allowance for the mentor and the library; a failed model call is refunded. A per-user limit of 6 questions per minute and one request in flight per user apply. Answers are advisory and the cited notes are always shown so they can be checked.
+
+## Interview quiz (spaced repetition)
+
+`/library/quiz` turns the notes' "Interview Questions" sections into flashcards (about 1,400 questions from 215 notes in 7 subjects).
+
+1. `node frontend/scripts/build-library-cards.mjs` (run after the sync script) extracts the Q&A pairs into `frontend/public/library-cards/<subject>.json`. A card id is a hash of the note address and the question, so a learner's schedule survives edits to an answer.
+2. The browser loads the cards of the chosen subject; the server stores only each learner's schedule in `library_card_progress` (`GET /api/library/quiz`, `POST /api/library/quiz/review`, `DELETE /api/library/quiz`). Progress follows the account across devices.
+3. A session is the due cards (most overdue first) plus up to 10 new ones, interleaved across notes. You read the question, reveal the answer and rate yourself Again / Hard / Good / Easy (keyboard: Space, 1-4). A missed card returns later in the same session and is scheduled for tomorrow.
+4. Intervals reuse the problem-revision rules (`RevisionPolicy`): a new card is Again/Hard 1 day, Good 2, Easy 4; after that Hard x1.2, Good x2.2, Easy x3, capped at 180 days.
+
+Reviews are self-assessed, like problem revision. No AI is involved, so the quiz works without `GEMINI_API_KEY`. Each note with questions has a "Quiz yourself" button.

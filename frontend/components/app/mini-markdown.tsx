@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-/** Renders the small Markdown subset used by native problem statements (headings, paragraphs, bullets, `code`, **bold**, fenced blocks) as React nodes. Never injects HTML. */
+/** Renders the small Markdown subset used by native problem statements (headings, paragraphs, bullets, numbered lists, `code`, **bold**, fenced blocks) as React nodes. Never injects HTML. */
 function inline(text: string) {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((p, i) => {
     if (p.startsWith("`") && p.endsWith("`") && p.length > 2) return <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">{p.slice(1, -1)}</code>;
@@ -27,9 +27,14 @@ export function MiniMarkdown({ text }: { text: string }) {
       while (i < lines.length && /^\s*[*-]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[*-]\s+/, ""));
       out.push(<ul key={k++} className="list-disc space-y-1 pl-5">{items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ul>); continue;
     }
+    if (/^\s*\d+[.)]\s+/.test(l)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      out.push(<ol key={k++} className="list-decimal space-y-1 pl-5">{items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ol>); continue;
+    }
     if (l.trim() === "") { i++; continue; }
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() !== "" && !lines[i].startsWith("#") && !lines[i].startsWith("```") && !/^\s*[*-]\s+/.test(lines[i])) para.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() !== "" && !lines[i].startsWith("#") && !lines[i].startsWith("```") && !/^\s*[*-]\s+/.test(lines[i]) && !/^\s*\d+[.)]\s+/.test(lines[i])) para.push(lines[i++]);
     out.push(<p key={k++}>{inline(para.join(" "))}</p>);
   }
   return <div className="space-y-3 text-sm leading-relaxed">{out}</div>;
